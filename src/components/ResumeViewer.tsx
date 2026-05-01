@@ -10,11 +10,17 @@ interface ResumeViewerProps {
 
 export default function ResumeViewer({ isOpen, onClose }: ResumeViewerProps) {
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [size, setSize] = useState({ w: 700, h: 550 });
   const [dragging, setDragging] = useState(false);
+  const [resizing, setResizing] = useState(false);
   const dragOffset = useRef({ x: 0, y: 0 });
+  const resizeStart = useRef({ x: 0, y: 0, w: 0, h: 0 });
 
   useEffect(() => {
-    if (isOpen) setPosition({ x: 0, y: 0 });
+    if (isOpen) {
+      setPosition({ x: 0, y: 0 });
+      setSize({ w: 700, h: 550 });
+    }
   }, [isOpen]);
 
   useEffect(() => {
@@ -34,12 +40,35 @@ export default function ResumeViewer({ isOpen, onClose }: ResumeViewerProps) {
     };
   }, [dragging]);
 
+  useEffect(() => {
+    if (!resizing) return;
+    const onMove = (e: MouseEvent) => {
+      setSize({
+        w: Math.max(400, resizeStart.current.w + (e.clientX - resizeStart.current.x)),
+        h: Math.max(300, resizeStart.current.h + (e.clientY - resizeStart.current.y)),
+      });
+    };
+    const onUp = () => setResizing(false);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, [resizing]);
+
   const handleDragStart = (e: React.MouseEvent) => {
     dragOffset.current = {
       x: e.clientX - position.x,
       y: e.clientY - position.y,
     };
     setDragging(true);
+  };
+
+  const handleResizeStart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    resizeStart.current = { x: e.clientX, y: e.clientY, w: size.w, h: size.h };
+    setResizing(true);
   };
 
   useEffect(() => {
@@ -64,8 +93,8 @@ export default function ResumeViewer({ isOpen, onClose }: ResumeViewerProps) {
             left: `calc(50% + ${position.x}px)`,
             top: `calc(38% + ${position.y}px)`,
             transform: "translate(-50%, -50%)",
-            width: "min(700px, 90vw)",
-            height: "min(75vh, 650px)",
+            width: `min(${size.w}px, 95vw)`,
+            height: `min(${size.h}px, 90vh)`,
           }}
         >
           <div
@@ -96,7 +125,7 @@ export default function ResumeViewer({ isOpen, onClose }: ResumeViewerProps) {
           </div>
 
           <div
-            className="w-full border-x border-b border-[var(--pcb-green-light)]/30 rounded-b-lg backdrop-blur-md"
+            className="w-full border-x border-b border-[var(--pcb-green-light)]/30 rounded-b-lg backdrop-blur-md relative"
             style={{
               background: "rgba(10, 10, 10, 0.8)",
               height: "calc(100% - 36px)",
@@ -107,6 +136,11 @@ export default function ResumeViewer({ isOpen, onClose }: ResumeViewerProps) {
               className="w-full h-full rounded-b-lg"
               style={{ border: "none" }}
               title="Resume"
+            />
+            <div
+              onMouseDown={handleResizeStart}
+              className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize"
+              style={{ background: "linear-gradient(135deg, transparent 50%, rgba(184,115,51,0.5) 50%)" }}
             />
           </div>
         </motion.div>

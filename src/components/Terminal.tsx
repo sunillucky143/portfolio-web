@@ -17,14 +17,18 @@ export default function Terminal({ isOpen, onClose }: TerminalProps) {
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [size, setSize] = useState({ w: 720, h: 400 });
   const [dragging, setDragging] = useState(false);
+  const [resizing, setResizing] = useState(false);
   const dragOffset = useRef({ x: 0, y: 0 });
+  const resizeStart = useRef({ x: 0, y: 0, w: 0, h: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isOpen && inputRef.current) {
       setPosition({ x: 0, y: 0 });
+      setSize({ w: 720, h: 400 });
       inputRef.current.focus();
     }
   }, [isOpen]);
@@ -52,12 +56,35 @@ export default function Terminal({ isOpen, onClose }: TerminalProps) {
     };
   }, [dragging]);
 
+  useEffect(() => {
+    if (!resizing) return;
+    const onMove = (e: MouseEvent) => {
+      setSize({
+        w: Math.max(400, resizeStart.current.w + (e.clientX - resizeStart.current.x)),
+        h: Math.max(200, resizeStart.current.h + (e.clientY - resizeStart.current.y)),
+      });
+    };
+    const onUp = () => setResizing(false);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, [resizing]);
+
   const handleDragStart = (e: React.MouseEvent) => {
     dragOffset.current = {
       x: e.clientX - position.x,
       y: e.clientY - position.y,
     };
     setDragging(true);
+  };
+
+  const handleResizeStart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    resizeStart.current = { x: e.clientX, y: e.clientY, w: size.w, h: size.h };
+    setResizing(true);
   };
 
   const executeCommand = useCallback(
@@ -124,11 +151,12 @@ export default function Terminal({ isOpen, onClose }: TerminalProps) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="fixed z-40 w-full max-w-3xl rounded-lg shadow-2xl overflow-hidden"
+          className="fixed z-40 rounded-lg shadow-2xl overflow-hidden"
           style={{
             left: `calc(50% + ${position.x}px)`,
             top: `calc(50% + ${position.y}px)`,
             transform: "translate(-50%, -50%)",
+            width: `min(${size.w}px, 95vw)`,
           }}
         >
           <div
@@ -155,8 +183,8 @@ export default function Terminal({ isOpen, onClose }: TerminalProps) {
 
           <div
             ref={scrollRef}
-            className="h-96 overflow-y-auto p-4 font-[family-name:var(--font-mono)] text-sm border-x border-b border-[var(--pcb-green-light)]/30 rounded-b-lg backdrop-blur-md"
-            style={{ background: "rgba(10, 10, 10, 0.8)" }}
+            className="overflow-y-auto p-4 font-[family-name:var(--font-mono)] text-sm border-x border-b border-[var(--pcb-green-light)]/30 rounded-b-lg backdrop-blur-md relative"
+            style={{ background: "rgba(10, 10, 10, 0.8)", height: `${size.h}px` }}
             onClick={() => inputRef.current?.focus()}
           >
             <div className="text-[var(--copper)] mb-2">
@@ -202,6 +230,12 @@ export default function Terminal({ isOpen, onClose }: TerminalProps) {
                 autoComplete="off"
               />
             </div>
+
+            <div
+              onMouseDown={handleResizeStart}
+              className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize"
+              style={{ background: "linear-gradient(135deg, transparent 50%, rgba(184,115,51,0.5) 50%)" }}
+            />
           </div>
         </motion.div>
       )}
