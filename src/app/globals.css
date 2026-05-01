@@ -1,26 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pcb-green: #0a3d0a;
+  --pcb-green-light: #0f5e0f;
+  --pcb-dark: #051f05;
+  --copper: #b87333;
+  --copper-light: #d4956a;
+  --electric-blue: #00d4ff;
+  --electric-blue-dim: #007a94;
+  --alert-red: #ff3333;
+  --solder-silver: #c0c0c0;
+  --background: #020a02;
+  --foreground: #e0e0e0;
+  --text-dim: #6b8a6b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-pcb-green: var(--pcb-green);
+  --color-pcb-green-light: var(--pcb-green-light);
+  --color-pcb-dark: var(--pcb-dark);
+  --color-copper: var(--copper);
+  --color-copper-light: var(--copper-light);
+  --color-electric-blue: var(--electric-blue);
+  --color-electric-blue-dim: var(--electric-blue-dim);
+  --color-alert-red: var(--alert-red);
+  --color-solder-silver: var(--solder-silver);
+  --color-text-dim: var(--text-dim);
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Inter', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pcb-green-light) var(--pcb-dark);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--copper);
+  color: var(--pcb-dark);
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); filter: hue-rotate(0deg); }
+  20% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
+  40% { transform: translate(2px, -2px); filter: hue-rotate(180deg); }
+  60% { transform: translate(-1px, -1px); filter: hue-rotate(270deg); }
+  80% { transform: translate(1px, 1px); filter: hue-rotate(360deg); }
+  100% { transform: translate(0); filter: hue-rotate(0deg); }
+}
+
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes electricFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px var(--electric-blue), 0 0 10px var(--electric-blue-dim); }
+  50% { box-shadow: 0 0 15px var(--electric-blue), 0 0 30px var(--electric-blue-dim); }
+}
+
+.cursor-blink::after {
+  content: '█';
+  animation: blink 1s infinite;
+  color: var(--copper);
+}
+
+.scanline-overlay {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: rgba(0, 212, 255, 0.03);
+  z-index: 100;
+  animation: scanline 8s linear infinite;
+}
+
+.electric-trace {
+  background: linear-gradient(90deg, transparent, var(--electric-blue), var(--copper), var(--electric-blue), transparent);
+  background-size: 200% 100%;
+  animation: electricFlow 3s linear infinite;
+}
+
+.photo-pcb-filter {
+  filter: sepia(1) saturate(3) hue-rotate(80deg) brightness(0.7) contrast(1.3);
+  transition: filter 0.3s ease;
+}
+
+.photo-pcb-filter:hover {
+  animation: glitch 0.3s ease;
+  filter: none;
+}
+
+.component-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.component-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 20px var(--electric-blue), 0 0 40px rgba(0, 212, 255, 0.2);
 }
