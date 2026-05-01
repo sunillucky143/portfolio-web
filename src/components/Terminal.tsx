@@ -151,7 +151,7 @@ export default function Terminal({ isOpen, onClose }: TerminalProps) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="fixed z-40 rounded-lg shadow-2xl overflow-hidden"
+          className="fixed z-40 rounded-lg shadow-2xl"
           style={{
             left: `calc(50% + ${position.x}px)`,
             top: `calc(50% + ${position.y}px)`,
@@ -183,7 +183,7 @@ export default function Terminal({ isOpen, onClose }: TerminalProps) {
 
           <div
             ref={scrollRef}
-            className="overflow-y-auto p-4 font-[family-name:var(--font-mono)] text-sm border-x border-b border-[var(--pcb-green-light)]/30 rounded-b-lg backdrop-blur-md relative"
+            className="overflow-y-auto p-4 font-[family-name:var(--font-mono)] text-sm border-x border-b border-[var(--pcb-green-light)]/30 rounded-b-lg backdrop-blur-md"
             style={{ background: "rgba(10, 10, 10, 0.8)", height: `${size.h}px` }}
             onClick={() => inputRef.current?.focus()}
           >
@@ -230,13 +230,13 @@ export default function Terminal({ isOpen, onClose }: TerminalProps) {
                 autoComplete="off"
               />
             </div>
-
-            <div
-              onMouseDown={handleResizeStart}
-              className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize"
-              style={{ background: "linear-gradient(135deg, transparent 50%, rgba(184,115,51,0.5) 50%)" }}
-            />
           </div>
+
+          <div
+            onMouseDown={handleResizeStart}
+            className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize z-10"
+            style={{ background: "linear-gradient(135deg, transparent 50%, rgba(184,115,51,0.5) 50%)" }}
+          />
         </motion.div>
       )}
     </AnimatePresence>

@@ -88,7 +88,7 @@ export default function ResumeViewer({ isOpen, onClose }: ResumeViewerProps) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="fixed z-40 rounded-lg shadow-2xl overflow-hidden"
+          className="fixed z-40 rounded-lg shadow-2xl"
           style={{
             left: `calc(50% + ${position.x}px)`,
             top: `calc(38% + ${position.y}px)`,
@@ -137,12 +137,13 @@ export default function ResumeViewer({ isOpen, onClose }: ResumeViewerProps) {
               style={{ border: "none" }}
               title="Resume"
             />
-            <div
-              onMouseDown={handleResizeStart}
-              className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize"
-              style={{ background: "linear-gradient(135deg, transparent 50%, rgba(184,115,51,0.5) 50%)" }}
-            />
           </div>
+
+          <div
+            onMouseDown={handleResizeStart}
+            className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize z-10"
+            style={{ background: "linear-gradient(135deg, transparent 50%, rgba(184,115,51,0.5) 50%)" }}
+          />
         </motion.div>
       )}
     </AnimatePresence>
