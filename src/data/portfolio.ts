@@ -5,7 +5,7 @@ export const profile = {
   summary:
     "Full Stack Java Developer with 6 years of experience designing, building, and scaling enterprise-grade applications. Passionate about ethical hacking, hardware hacking, and AI-powered development. AWS Certified Solutions Architect with a track record of architecting microservices, integrating AI/LLM tooling, and delivering CI/CD-driven releases in Agile environments.",
   phone: "+1 (602) 577-3355",
-  email: "sunil@techmail2.com",
+  email: "sunilgundala514@gmail.com",
   github: "https://github.com/sunillucky143",
   linkedin: "#",
   photo: "/images/sunil_photo.jpg",
